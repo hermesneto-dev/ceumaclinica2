@@ -26,7 +26,7 @@ import {
 import { CareIcon } from "./CareIcon";
 import { Button, PageIntro, Progress, SummaryRow } from "./ClinicUI";
 import {
-  specialties,
+  bookingSpecialties,
   availableDatesInMonth,
   availableDates,
   dateParts,
@@ -67,11 +67,14 @@ export function PrivacyNotice({ children }: { children?: ReactNode }) {
 }
 
 export function BookingPage({ booking, setBooking, go }: DraftProps) {
-  const scheduledSpecialty = specialties.find(
+  const scheduledSpecialty = bookingSpecialties.find(
     (item) => item.id === booking.specialtyId,
   );
   const selectedService = serviceById(booking.serviceId);
-  const specialty = scheduledSpecialty ?? specialties[0];
+  const specialty = scheduledSpecialty ?? bookingSpecialties[0];
+  const specialtyServices = serviceCatalog.filter(
+    (service) => service.specialtyId === booking.specialtyId,
+  );
   const scheduleTimes = scheduledSpecialty?.times ?? catalogTimes;
   const scheduleDays = scheduledSpecialty?.days ?? "Segundas a sextas";
   const scheduleId = scheduledSpecialty?.id ?? "__catalogo";
@@ -115,7 +118,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               role="group"
               aria-label="Especialidade"
             >
-              {specialties.map((item) => (
+              {bookingSpecialties.map((item) => (
                 <button
                   key={item.id}
                   className={`select-card ${booking.specialtyId === item.id ? "selected" : ""}`}
@@ -128,7 +131,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
                     <CareIcon name={item.icon} size={21} />
                   </span>
                   <span>
-                    <strong>{item.name}</strong>
+                    <strong>{displayCatalogName(item.name)}</strong>
                     <small>{item.eyebrow}</small>
                   </span>
                   {booking.specialtyId === item.id && (
@@ -144,7 +147,9 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
                 <span className="eyebrow">01.1 · Serviço</span>
                 <h2>O que você quer agendar?</h2>
               </div>
-              <span className="form-hint">Catálogo completo</span>
+              <span className="form-hint">
+                Serviços de {displayCatalogName(specialty.name)}
+              </span>
             </div>
             <label className="catalog-select-label">
               <span>Consulta, exame ou procedimento</span>
@@ -167,11 +172,11 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
                             : "Procedimentos"
                       }
                     >
-                      {serviceCatalog
+                      {specialtyServices
                         .filter((service) => service.category === category)
                         .map((service) => (
                           <option key={service.id} value={service.id}>
-                            {displayCatalogName(service.name)} · {displayCatalogName(service.specialtyName)}
+                            {displayCatalogName(service.name)}
                           </option>
                         ))}
                     </optgroup>
@@ -538,7 +543,7 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
             icon={<Stethoscope size={16} />}
             label="Especialidade"
             value={
-              specialties.find((item) => item.id === booking.specialtyId)
+              bookingSpecialties.find((item) => item.id === booking.specialtyId)
                 ?.name ?? "Clínica médica"
             }
           />
@@ -575,8 +580,8 @@ export function ReviewPage({
   confirm: () => void;
 }) {
   const specialty =
-    specialties.find((item) => item.id === booking.specialtyId) ??
-    specialties[0];
+    bookingSpecialties.find((item) => item.id === booking.specialtyId) ??
+    bookingSpecialties[0];
   const selectedService = serviceById(booking.serviceId);
   const valid = validSelection(booking) && !validatePatient(booking.patient);
   return (
@@ -683,8 +688,8 @@ export function SuccessPage({
   showMessage: () => void;
 }) {
   const specialty =
-    specialties.find((item) => item.id === appointment.specialtyId) ??
-    specialties[0];
+    bookingSpecialties.find((item) => item.id === appointment.specialtyId) ??
+    bookingSpecialties[0];
   const selectedService = serviceById(appointment.serviceId);
   return (
     <main className="content-page success-page">
@@ -835,9 +840,9 @@ export function AppointmentsPage({
             ) : (
               visible.map((item) => {
                 const specialty =
-                  specialties.find(
+                  bookingSpecialties.find(
                     (specialty) => specialty.id === item.specialtyId,
-                  ) ?? specialties[0];
+                  ) ?? bookingSpecialties[0];
                 const parts = dateParts(item.date);
                 return (
                   <article className="appointment-card" key={item.protocol}>
@@ -952,8 +957,8 @@ export function AppointmentsPage({
 
 export function WhatsAppPage({ booking, go }: { booking: Booking; go: Go }) {
   const specialty =
-    specialties.find((item) => item.id === booking.specialtyId) ??
-    specialties[0];
+    bookingSpecialties.find((item) => item.id === booking.specialtyId) ??
+    bookingSpecialties[0];
   return (
     <main className="content-page whatsapp-page">
       <PageIntro

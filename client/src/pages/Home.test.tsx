@@ -63,8 +63,9 @@ describe("páginas principais", () => {
     expect(html).toContain("Dermatologia");
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("Próximas datas");
-    expect(html).toContain("Catálogo completo");
-    expect(html).toContain("Acido urico");
+    expect(html).toContain("Serviços de Clínica médica");
+    expect(html).toContain("Clínica médica");
+    expect(html).not.toContain("Acido urico");
   });
   it("exibe o catálogo completo agrupado por categoria", () => {
     const html = render("/servicos");

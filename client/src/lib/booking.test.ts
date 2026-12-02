@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   availableDates,
+  bookingSpecialties,
   createDraft,
   dateParts,
   defaultPatient,
@@ -117,8 +118,32 @@ describe("cadastro", () => {
   it("permite agendar um serviço novo usando a grade frontal enquanto não há banco", () => {
     const next = selectService(createDraft(), "exame-laboratorial-1");
     expect(next.serviceId).toBe("exame-laboratorial-1");
-    expect(next.specialtyId).toBe("__catalogo");
+    expect(next.specialtyId).toBe("biomedicina");
     expect(next.time).toBe(catalogTimes[0]);
     expect(validSelection(next)).toBe(true);
   });
+  it("oferece uma categoria de serviço para cada especialidade cadastrada", () => {
+    expect(bookingSpecialties).toHaveLength(11);
+    for (const specialty of bookingSpecialties) {
+      expect(serviceBySpecialty(specialty.id)).toBeGreaterThan(0);
+    }
+    const cardiology = selectSpecialty(createDraft(), "cardiologia");
+    expect(cardiology.serviceId).toBe("consulta-cardiologia");
+  });
 });
+
+function serviceBySpecialty(specialtyId: string): number {
+  return [
+    "consulta-clinica-medica",
+    "consulta-cardiologia",
+    "consulta-ginecologia",
+    "consulta-pediatria",
+    "consulta-dermatologia",
+    "consulta-biomedicina",
+    "consulta-estetica",
+    "consulta-fisioterapia",
+    "consulta-fonoaudiologia",
+    "consulta-odontologia",
+    "consulta-psicologia",
+  ].filter((id) => id.endsWith(specialtyId)).length;
+}

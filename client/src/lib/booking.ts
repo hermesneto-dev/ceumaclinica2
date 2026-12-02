@@ -1,5 +1,5 @@
 import type { CareIconName } from "../components/CareIcon";
-import { serviceById } from "./catalog";
+import { catalogSpecialties, serviceById } from "./catalog";
 
 export type Specialty = {
   id: string;
@@ -101,6 +101,41 @@ export const specialties: Specialty[] = [
   },
 ];
 
+const catalogSpecialtyPresentation: Record<string, Pick<Specialty, "icon" | "tone" | "eyebrow">> = {
+  biomedicina: { icon: "services", tone: "teal", eyebrow: "Exames e procedimentos" },
+  estetica: { icon: "skin", tone: "lavender", eyebrow: "Cuidados estéticos" },
+  fisioterapia: { icon: "care", tone: "blue", eyebrow: "Movimento e reabilitação" },
+  fonoaudiologia: { icon: "message", tone: "coral", eyebrow: "Comunicação e audição" },
+  odontologia: { icon: "care", tone: "yellow", eyebrow: "Saúde bucal" },
+  psicologia: { icon: "help", tone: "blue", eyebrow: "Saúde emocional" },
+};
+
+/** Especialidades disponíveis especificamente no fluxo de seleção do agendamento. */
+export const bookingSpecialties: Specialty[] = [
+  ...specialties,
+  ...catalogSpecialties
+    .filter((item) => item.source === "imagem")
+    .map((item) => {
+      const presentation = catalogSpecialtyPresentation[item.id] ?? {
+        icon: "services" as const,
+        tone: "teal",
+        eyebrow: "Serviços da clínica",
+      };
+      return {
+        id: item.id,
+        name: item.name,
+        eyebrow: presentation.eyebrow,
+        description: `Atendimentos e serviços cadastrados em ${item.name.toLocaleLowerCase("pt-BR")}.`,
+        detail: `Escolha um atendimento de ${item.name.toLocaleLowerCase("pt-BR")} e consulte as opções disponíveis.`,
+        icon: presentation.icon,
+        tone: presentation.tone,
+        professional: "Equipe da clínica",
+        days: "Segundas a sextas",
+        times: ["08:00", "09:00", "10:00", "14:00", "15:00", "16:00"],
+      };
+    }),
+];
+
 export type Appointment = Booking & { protocol: string };
 
 const scheduleDays: Record<string, number[]> = {
@@ -110,6 +145,12 @@ const scheduleDays: Record<string, number[]> = {
   pediatria: [1, 5],
   dermatologia: [2, 5],
   "__catalogo": [1, 2, 3, 4, 5],
+  biomedicina: [1, 2, 3, 4, 5],
+  estetica: [1, 2, 3, 4, 5],
+  fisioterapia: [1, 2, 3, 4, 5],
+  fonoaudiologia: [1, 2, 3, 4, 5],
+  odontologia: [1, 2, 3, 4, 5],
+  psicologia: [1, 2, 3, 4, 5],
 };
 
 export const catalogTimes = ["08:00", "09:00", "10:00", "14:00", "15:00", "16:00"];
@@ -194,7 +235,7 @@ export function unavailableTime(specialtyId: string, time: string): boolean {
 }
 
 export function validSelection(booking: Booking): boolean {
-  const specialty = specialties.find((item) => item.id === booking.specialtyId);
+  const specialty = bookingSpecialties.find((item) => item.id === booking.specialtyId);
   const service = serviceById(booking.serviceId);
   const futureDates = [0, 1, 2, 3].flatMap((monthOffset) =>
     availableDatesInMonth(
@@ -213,7 +254,7 @@ export function validSelection(booking: Booking): boolean {
 
 export function selectSpecialty(booking: Booking, id: string): Booking {
   const specialty =
-    specialties.find((item) => item.id === id) ?? specialties[0];
+    bookingSpecialties.find((item) => item.id === id) ?? bookingSpecialties[0];
   return {
     ...booking,
     specialtyId: specialty.id,
@@ -227,7 +268,7 @@ export function selectSpecialty(booking: Booking, id: string): Booking {
 export function selectService(booking: Booking, serviceId: string): Booking {
   const service = serviceById(serviceId);
   if (!service) return booking;
-  const specialty = specialties.find((item) => item.id === service.specialtyId);
+  const specialty = bookingSpecialties.find((item) => item.id === service.specialtyId);
   return {
     ...booking,
     serviceId: service.id,
@@ -249,7 +290,7 @@ export const defaultPatient: Patient = {
 };
 
 export function createDraft(): Booking {
-  const specialty = specialties[0];
+  const specialty = bookingSpecialties[0];
   return {
     specialtyId: specialty.id,
     professional: specialty.professional,
