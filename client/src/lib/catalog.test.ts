@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   catalogCounts,
   catalogSpecialties,
+  displayCatalogName,
   serviceCatalog,
 } from "./catalog";
 
@@ -42,5 +43,12 @@ describe("catálogo da clínica", () => {
           ["consulta", "exame", "procedimento"].includes(service.category),
       ),
     ).toBe(true);
+  });
+
+  it("formata nomes transcritos em caixa alta para exibição", () => {
+    expect(displayCatalogName("HEMOGLOBINA GLICADA (HSA1C)")).toBe(
+      "Hemoglobina glicada (HSA1C)",
+    );
+    expect(displayCatalogName("CKNAC / CPK")).toBe("Cknac / CPK");
   });
 });

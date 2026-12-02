@@ -45,7 +45,7 @@ import {
   type Patient,
   type Appointment,
 } from "../lib/booking";
-import { serviceCatalog, serviceById } from "../lib/catalog";
+import { displayCatalogName, serviceCatalog, serviceById } from "../lib/catalog";
 
 type Go = (path: string) => void;
 type DraftProps = {
@@ -171,7 +171,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
                         .filter((service) => service.category === category)
                         .map((service) => (
                           <option key={service.id} value={service.id}>
-                            {service.name} · {service.specialtyName}
+                            {displayCatalogName(service.name)} · {displayCatalogName(service.specialtyName)}
                           </option>
                         ))}
                     </optgroup>
@@ -183,7 +183,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               <div className="availability-note" role="status">
                 <span className="status-dot" />
                 <span>
-                  {selectedService.specialtyName} · {selectedService.group}.
+                  {displayCatalogName(selectedService.specialtyName)} · {selectedService.group}.
                   {selectedService.pricing
                     ? ` ${selectedService.pricing}.`
                     : ""} Qualquer serviço pode seguir para a escolha de horário; a confirmação definitiva será vinculada à disponibilidade da equipe quando o banco entrar em operação.
@@ -317,12 +317,12 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
           <SummaryRow
             icon={<CareIcon name="care" size={18} />}
             label="Serviço"
-            value={selectedService?.name ?? specialty.name}
+            value={selectedService ? displayCatalogName(selectedService.name) : specialty.name}
           />
           <SummaryRow
             icon={<CareIcon name="care" size={18} />}
             label="Área"
-            value={selectedService?.specialtyName ?? specialty.name}
+            value={selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}
           />
           <SummaryRow
             icon={<UserRound size={16} />}
@@ -604,13 +604,13 @@ export function ReviewPage({
               <SummaryRow
                 icon={<Stethoscope size={16} />}
                 label="Serviço"
-                value={selectedService.name}
+                value={displayCatalogName(selectedService.name)}
               />
             )}
             <SummaryRow
               icon={<Stethoscope size={16} />}
               label="Especialidade"
-              value={selectedService?.specialtyName ?? specialty.name}
+              value={selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}
             />
             <SummaryRow
               icon={<UserRound size={16} />}
@@ -710,12 +710,12 @@ export function SuccessPage({
             {selectedService && (
               <div>
                 <small>Serviço</small>
-                <strong>{selectedService.name}</strong>
+                <strong>{displayCatalogName(selectedService.name)}</strong>
               </div>
             )}
             <div>
               <small>Especialidade</small>
-              <strong>{selectedService?.specialtyName ?? specialty.name}</strong>
+              <strong>{selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}</strong>
             </div>
             <div>
               <small>Data e horário</small>

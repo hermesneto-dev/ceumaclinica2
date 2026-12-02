@@ -19,6 +19,24 @@ export type CatalogService = {
   scheduleAvailable: boolean;
 };
 
+const catalogAcronyms: Record<string, string> = {
+  cpk: "CPK",
+  hsa1c: "HSA1C",
+  sus: "SUS",
+  vdrl: "VDRL",
+};
+
+/** Converte nomes transcritos em caixa alta para leitura natural no frontend. */
+export function displayCatalogName(name: string): string {
+  const sentenceCase = name.toLocaleLowerCase("pt-BR").replace(
+    /^([\p{L}])/u,
+    (letter) => letter.toLocaleUpperCase("pt-BR"),
+  );
+  return sentenceCase.replace(/\b(cpk|hsa1c|sus|vdrl)\b/gi, (acronym) =>
+    catalogAcronyms[acronym.toLowerCase()] ?? acronym.toUpperCase(),
+  );
+}
+
 export const catalogSpecialties: CatalogSpecialty[] = [
   { id: "clinica-medica", name: "Clínica médica", source: "site" },
   { id: "cardiologia", name: "Cardiologia", source: "site" },

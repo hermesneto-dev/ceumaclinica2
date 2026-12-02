@@ -64,12 +64,12 @@ describe("páginas principais", () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("Próximas datas");
     expect(html).toContain("Catálogo completo");
-    expect(html).toContain("ACIDO URICO");
+    expect(html).toContain("Acido urico");
   });
   it("exibe o catálogo completo agrupado por categoria", () => {
     const html = render("/servicos");
     expect(html).toContain("Consultas, exames e procedimentos");
-    expect(html).toContain("FRÊNULO LINGUAL");
+    expect(html).toContain("Frênulo lingual");
     expect(html).toContain("TRATAMENTOS ESTÉTICOS (GRADUAÇÃO)");
   });
   it("apresenta os detalhes da confirmação do atendimento", () => {

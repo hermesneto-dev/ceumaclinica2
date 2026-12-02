@@ -54,6 +54,7 @@ import {
 import {
   catalogCounts,
   catalogSpecialties,
+  displayCatalogName,
   serviceCatalog,
 } from "../lib/catalog";
 
@@ -565,7 +566,7 @@ function SpecialtiesPage({ go }: { go: (path: string) => void }) {
             .filter((item) => item.source === "imagem")
             .map((item) => (
               <Button key={item.id} variant="soft" onClick={() => go("/agendamento")}>
-                {item.name} <ArrowRight size={14} />
+                {displayCatalogName(item.name)} <ArrowRight size={14} />
               </Button>
             ))}
         </div>
@@ -832,7 +833,7 @@ function InfoPage({ go }: { go: (path: string) => void }) {
               variant="soft"
               onClick={() => go(`/especialidades/${item.id}`)}
             >
-              {item.name} <ArrowRight size={14} />
+              {displayCatalogName(item.name)} <ArrowRight size={14} />
             </Button>
           ))}
         </div>
@@ -896,7 +897,7 @@ function ServicesPage({ go }: { go: (path: string) => void }) {
                     </div>
                     <div>
                       <span className="eyebrow">{item.specialtyName}</span>
-                      <h2>{item.name}</h2>
+                      <h2>{displayCatalogName(item.name)}</h2>
                       <p>{item.group}{item.pricing ? ` · ${item.pricing}` : ""}</p>
                       {item.notes && <p>{item.notes}</p>}
                       <button onClick={() => go("/agendamento")}>
