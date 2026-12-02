@@ -44,6 +44,13 @@ import {
   type Booking,
   type Appointment,
 } from "../lib/booking";
+import {
+  clearAppointmentStorage,
+  readAppointments,
+  readConfirmed,
+  writeAppointments,
+  writeConfirmed,
+} from "../lib/appointment-storage";
 
 import {
   Brand,
@@ -1142,14 +1149,8 @@ function AccessibilityControls({
 export default function Home() {
   const [location, setLocation] = useLocation();
   const [booking, setBooking] = useState<Booking>(createDraft);
-  const [appointments, setAppointments] = useState<Appointment[]>(() => {
-    if (typeof window === "undefined") return [];
-    try { return JSON.parse(window.localStorage.getItem("ceuma-appointments") ?? "[]") as Appointment[]; } catch { return []; }
-  });
-  const [confirmed, setConfirmed] = useState<Appointment | null>(() => {
-    if (typeof window === "undefined") return null;
-    try { return JSON.parse(window.localStorage.getItem("ceuma-confirmed") ?? "null") as Appointment | null; } catch { return null; }
-  });
+  const [appointments, setAppointments] = useState<Appointment[]>(readAppointments);
+  const [confirmed, setConfirmed] = useState<Appointment | null>(readConfirmed);
   const [highContrast, setHighContrast] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("ceuma-high-contrast") === "true");
   const [largeText, setLargeText] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("ceuma-large-text") === "true");
   const [accessibilityHidden, setAccessibilityHidden] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("ceuma-accessibility-hidden") === "true");
@@ -1198,14 +1199,14 @@ export default function Home() {
     setAppointments([]);
     setConfirmed(null);
     setMessageBooking(null);
+    clearAppointmentStorage();
     go("/");
   };
   useEffect(() => {
-    window.localStorage.setItem("ceuma-appointments", JSON.stringify(appointments));
+    writeAppointments(appointments);
   }, [appointments]);
   useEffect(() => {
-    if (confirmed) window.localStorage.setItem("ceuma-confirmed", JSON.stringify(confirmed));
-    else window.localStorage.removeItem("ceuma-confirmed");
+    writeConfirmed(confirmed);
   }, [confirmed]);
   useEffect(() => {
     window.localStorage.setItem("ceuma-high-contrast", String(highContrast));

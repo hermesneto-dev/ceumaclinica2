@@ -1,4 +1,4 @@
-# Entregas do MVP — Clínica-Escola Integrada Ana Lúcia Chaves Fecury
+# Entregas do produto — Clínica-Escola Integrada Ana Lúcia Chaves Fecury
 
 Este é um projeto novo autorizado, migrado da cópia recuperada. Os critérios funcionais abaixo foram implementados e revisados por inspeção de código, checagens automatizadas e capturas do Preview em desktop/mobile.
 
@@ -45,9 +45,9 @@ Este é um projeto novo autorizado, migrado da cópia recuperada. Os critérios 
 As regras responsivas recuperadas foram preservadas, e os novos componentes foram conferidos em capturas do Preview a 375px. O calendário foi ajustado após a inspeção para abrir no mês da primeira data válida.
 
 ## 8. Projeto estático independente
-- [x] Manter o MVP como frontend estático React/Vite, sem servidor, autenticação, banco de dados ou integração real com os sistemas da clínica; usar dados informativos e deixar explícita a natureza conceitual.
+- [x] Manter o frontend React/Vite executável sem servidor nesta etapa, sem afirmar integração existente com os sistemas da clínica.
 - [x] Disponibilizar `/manus-routes.json` com todas as rotas de página efetivamente existentes, mantendo o manifesto sincronizado com o código (incluindo `/sobre-proposta`).
-- [x] Preservar o comportamento das rotas e dos fluxos ao migrar o MVP para este projeto WebDev novo; manter comandos de execução, checagem TypeScript e build estático funcionais.
+- [x] Preservar o comportamento das rotas e dos fluxos ao migrar o produto para este projeto WebDev novo; manter comandos de execução, checagem TypeScript e build estático funcionais.
 
 ## Evidências e limites da etapa
 
@@ -56,3 +56,10 @@ O logo original foi recuperado do conteúdo do histórico exportado. O código f
 TypeScript (inclusive checagem de importações não utilizadas), 38 testes de lógica/renderização estática, build de produção e `git diff --check` passaram. O Preview foi capturado em desktop/mobile para home, especialidades, agendamento, agendamentos, ajuda e apresentação acadêmica. O manifesto agora contém 14 rotas. A publicação automática está desligada e este projeto não foi publicado.
 
 Os dados de MVP agora permanecem somente no `localStorage` deste navegador para facilitar apresentações; não são enviados à clínica. Foram incluídos calendário mensal, edição/cancelamento locais, busca por termos relacionados, FAQ, controles de alto contraste/texto maior e área acadêmica. Telefones, endereço, profissionais, serviços e horários continuam informativos; não devem ser usados para buscar atendimento real.
+
+## 9. Base de dados preparada para a próxima etapa
+- [x] Isolar leitura, gravação, limpeza e validação do armazenamento de agendamentos em `client/src/lib/appointment-storage.ts`, mantendo o funcionamento local sem acesso direto ao `localStorage` dentro da página.
+- [x] Criar `client/src/lib/supabase-contract.ts` para mapear o tipo de agendamento da interface para colunas de banco sem espalhar nomes de colunas pela jornada visual.
+- [x] Registrar em `supabase/schema.sql` a tabela inicial, os índices, os estados permitidos e RLS ativado, sem liberar leitura ou gravação pública de dados pessoais.
+- [x] Documentar em `supabase/README.md` a ordem de implantação, o uso obrigatório de autenticação/Edge Function e a regra de nunca enviar `service_role` ao navegador.
+- [ ] Definir com a clínica o modelo de identificação do paciente e implementar autenticação, Edge Function/API, políticas RLS, validação de disponibilidade no servidor e migração do modo local.
