@@ -15,6 +15,7 @@ end $$;
 create table if not exists public.appointments (
   id uuid primary key default gen_random_uuid(),
   protocol text not null unique,
+  service_id text,
   specialty_id text not null,
   professional text not null,
   appointment_date date not null,

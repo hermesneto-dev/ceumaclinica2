@@ -8,6 +8,8 @@ import {
   localDate,
   parseDate,
   selectSpecialty,
+  selectService,
+  catalogTimes,
   specialties,
   unavailableTime,
   validSelection,
@@ -111,5 +113,12 @@ describe("cadastro", () => {
     const date = createDraft().date;
     expect(createProtocol(date, 1)).toMatch(/^CEUMA-\d{8}-001$/);
     expect(createProtocol(date, 1)).not.toBe(createProtocol(date, 2));
+  });
+  it("permite agendar um serviço novo usando a grade frontal enquanto não há banco", () => {
+    const next = selectService(createDraft(), "exame-laboratorial-1");
+    expect(next.serviceId).toBe("exame-laboratorial-1");
+    expect(next.specialtyId).toBe("__catalogo");
+    expect(next.time).toBe(catalogTimes[0]);
+    expect(validSelection(next)).toBe(true);
   });
 });

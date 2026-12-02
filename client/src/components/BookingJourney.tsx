@@ -32,6 +32,8 @@ import {
   dateParts,
   formatDate,
   selectSpecialty,
+  selectService,
+  catalogTimes,
   unavailableTime,
   validSelection,
   validatePatient,
@@ -43,6 +45,7 @@ import {
   type Patient,
   type Appointment,
 } from "../lib/booking";
+import { serviceCatalog, serviceById } from "../lib/catalog";
 
 type Go = (path: string) => void;
 type DraftProps = {
@@ -64,10 +67,15 @@ export function PrivacyNotice({ children }: { children?: ReactNode }) {
 }
 
 export function BookingPage({ booking, setBooking, go }: DraftProps) {
-  const specialty =
-    specialties.find((item) => item.id === booking.specialtyId) ??
-    specialties[0];
-  const firstDate = availableDates(specialty.id)[0];
+  const scheduledSpecialty = specialties.find(
+    (item) => item.id === booking.specialtyId,
+  );
+  const selectedService = serviceById(booking.serviceId);
+  const specialty = scheduledSpecialty ?? specialties[0];
+  const scheduleTimes = scheduledSpecialty?.times ?? catalogTimes;
+  const scheduleDays = scheduledSpecialty?.days ?? "Segundas a sextas";
+  const scheduleId = scheduledSpecialty?.id ?? "__catalogo";
+  const firstDate = availableDates(scheduleId)[0];
   const [monthOffset, setMonthOffset] = useState(() => {
     if (!firstDate) return 0;
     const target = parseDate(firstDate);
@@ -79,8 +87,8 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
     const target = parseDate(firstDate);
     const today = new Date();
     setMonthOffset((target.getFullYear() - today.getFullYear()) * 12 + target.getMonth() - today.getMonth());
-  }, [specialty.id, firstDate]);
-  const dates = availableDatesInMonth(specialty.id, monthOffset);
+  }, [scheduleId, firstDate]);
+  const dates = availableDatesInMonth(scheduleId, monthOffset);
   const canGoBack = monthOffset > 0;
   return (
     <main className="content-page booking-page">
@@ -133,6 +141,59 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
           <div className="form-section">
             <div className="section-title-row">
               <div>
+                <span className="eyebrow">01.1 · Serviço</span>
+                <h2>O que você quer agendar?</h2>
+              </div>
+              <span className="form-hint">Catálogo completo</span>
+            </div>
+            <label className="catalog-select-label">
+              <span>Consulta, exame ou procedimento</span>
+              <select
+                value={booking.serviceId ?? ""}
+                onChange={(event) =>
+                  setBooking((prev) => selectService(prev, event.target.value))
+                }
+              >
+                <option value="">Selecione um serviço</option>
+                {(["consulta", "exame", "procedimento"] as const).map(
+                  (category) => (
+                    <optgroup
+                      key={category}
+                      label={
+                        category === "consulta"
+                          ? "Consultas"
+                          : category === "exame"
+                            ? "Exames"
+                            : "Procedimentos"
+                      }
+                    >
+                      {serviceCatalog
+                        .filter((service) => service.category === category)
+                        .map((service) => (
+                          <option key={service.id} value={service.id}>
+                            {service.name} · {service.specialtyName}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ),
+                )}
+              </select>
+            </label>
+            {selectedService && (
+              <div className="availability-note" role="status">
+                <span className="status-dot" />
+                <span>
+                  {selectedService.specialtyName} · {selectedService.group}.
+                  {selectedService.pricing
+                    ? ` ${selectedService.pricing}.`
+                    : ""} Qualquer serviço pode seguir para a escolha de horário; a confirmação definitiva será vinculada à disponibilidade da equipe quando o banco entrar em operação.
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="form-section">
+            <div className="section-title-row">
+              <div>
                 <span className="eyebrow">02 · Profissional</span>
                 <h2>Quem aparece nesta agenda?</h2>
               </div>
@@ -147,7 +208,9 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               </div>
               <div>
                 <strong>{specialty.professional}</strong>
-                <span>{specialty.name} · profissional informado</span>
+                <span>
+                  {selectedService?.specialtyName ?? specialty.name} · profissional informado
+                </span>
               </div>
               <CheckCircle2 size={19} />
             </div>
@@ -183,7 +246,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               </div>
             </div>
             <p className="schedule-explanation">
-              Atendimento: {specialty.days.toLowerCase()}.
+              Atendimento: {scheduleDays.toLowerCase()}.
             </p>
             <div
               className="date-picker"
@@ -217,16 +280,18 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               role="group"
               aria-label="Horário do atendimento"
             >
-              {specialty.times.map((time) => (
+              {scheduleTimes.map((time) => (
                 <button
                   key={time}
                   className={booking.time === time ? "selected" : ""}
                   aria-pressed={booking.time === time}
-                  disabled={unavailableTime(specialty.id, time)}
+                  disabled={Boolean(
+                    scheduledSpecialty && unavailableTime(specialty.id, time),
+                  )}
                   onClick={() => setBooking((prev) => ({ ...prev, time }))}
                 >
                   {time}
-                  {unavailableTime(specialty.id, time) && (
+                  {scheduledSpecialty && unavailableTime(specialty.id, time) && (
                     <small>indisponível</small>
                   )}
                 </button>
@@ -251,8 +316,13 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
           <div className="summary-divider" />
           <SummaryRow
             icon={<CareIcon name="care" size={18} />}
-            label="Especialidade"
-            value={specialty.name}
+            label="Serviço"
+            value={selectedService?.name ?? specialty.name}
+          />
+          <SummaryRow
+            icon={<CareIcon name="care" size={18} />}
+            label="Área"
+            value={selectedService?.specialtyName ?? specialty.name}
           />
           <SummaryRow
             icon={<UserRound size={16} />}
@@ -507,6 +577,7 @@ export function ReviewPage({
   const specialty =
     specialties.find((item) => item.id === booking.specialtyId) ??
     specialties[0];
+  const selectedService = serviceById(booking.serviceId);
   const valid = validSelection(booking) && !validatePatient(booking.patient);
   return (
     <main className="content-page booking-page">
@@ -529,10 +600,17 @@ export function ReviewPage({
             </div>
           </div>
           <div className="review-block">
+            {selectedService && (
+              <SummaryRow
+                icon={<Stethoscope size={16} />}
+                label="Serviço"
+                value={selectedService.name}
+              />
+            )}
             <SummaryRow
               icon={<Stethoscope size={16} />}
               label="Especialidade"
-              value={specialty.name}
+              value={selectedService?.specialtyName ?? specialty.name}
             />
             <SummaryRow
               icon={<UserRound size={16} />}
@@ -607,6 +685,7 @@ export function SuccessPage({
   const specialty =
     specialties.find((item) => item.id === appointment.specialtyId) ??
     specialties[0];
+  const selectedService = serviceById(appointment.serviceId);
   return (
     <main className="content-page success-page">
       <div className="container success-wrap">
@@ -628,9 +707,15 @@ export function SuccessPage({
             <strong>{appointment.protocol}</strong>
           </div>
           <div className="success-details">
+            {selectedService && (
+              <div>
+                <small>Serviço</small>
+                <strong>{selectedService.name}</strong>
+              </div>
+            )}
             <div>
               <small>Especialidade</small>
-              <strong>{specialty.name}</strong>
+              <strong>{selectedService?.specialtyName ?? specialty.name}</strong>
             </div>
             <div>
               <small>Data e horário</small>

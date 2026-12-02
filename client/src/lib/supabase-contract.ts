@@ -8,6 +8,7 @@ export type AppointmentStatus = "scheduled" | "cancelled" | "completed";
  */
 export type SupabaseAppointmentInsert = {
   protocol: string;
+  service_id: string | null;
   specialty_id: string;
   professional: string;
   appointment_date: string;
@@ -33,6 +34,7 @@ export function toSupabaseAppointment(
 ): SupabaseAppointmentInsert {
   return {
     protocol: appointment.protocol,
+    service_id: appointment.serviceId ?? null,
     specialty_id: appointment.specialtyId,
     professional: appointment.professional,
     appointment_date: appointment.date,
@@ -52,6 +54,7 @@ export function fromSupabaseAppointment(
   row: SupabaseAppointmentRow,
 ): Appointment {
   return {
+    serviceId: row.service_id ?? undefined,
     specialtyId: row.specialty_id,
     professional: row.professional,
     date: row.appointment_date,

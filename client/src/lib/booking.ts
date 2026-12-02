@@ -1,4 +1,5 @@
 import type { CareIconName } from "../components/CareIcon";
+import { serviceById } from "./catalog";
 
 export type Specialty = {
   id: string;
@@ -29,6 +30,7 @@ export type Booking = {
   date: string;
   time: string;
   patient: Patient;
+  serviceId?: string;
 };
 
 export const specialties: Specialty[] = [
@@ -107,7 +109,10 @@ const scheduleDays: Record<string, number[]> = {
   ginecologia: [3, 5],
   pediatria: [1, 5],
   dermatologia: [2, 5],
+  "__catalogo": [1, 2, 3, 4, 5],
 };
+
+export const catalogTimes = ["08:00", "09:00", "10:00", "14:00", "15:00", "16:00"];
 
 export function localDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -190,14 +195,19 @@ export function unavailableTime(specialtyId: string, time: string): boolean {
 
 export function validSelection(booking: Booking): boolean {
   const specialty = specialties.find((item) => item.id === booking.specialtyId);
+  const service = serviceById(booking.serviceId);
   const futureDates = [0, 1, 2, 3].flatMap((monthOffset) =>
-    availableDatesInMonth(booking.specialtyId, monthOffset),
+    availableDatesInMonth(
+      specialty ? booking.specialtyId : "__catalogo",
+      monthOffset,
+    ),
   );
+  const times = specialty?.times ?? catalogTimes;
   return Boolean(
-    specialty &&
+    (specialty || service) &&
       futureDates.includes(booking.date) &&
-      specialty.times.includes(booking.time) &&
-      !unavailableTime(booking.specialtyId, booking.time),
+      times.includes(booking.time) &&
+      (!specialty || !unavailableTime(booking.specialtyId, booking.time)),
   );
 }
 
@@ -210,6 +220,21 @@ export function selectSpecialty(booking: Booking, id: string): Booking {
     professional: specialty.professional,
     date: availableDates(specialty.id)[0],
     time: specialty.times[0],
+    serviceId: serviceById(`consulta-${specialty.id}`)?.id,
+  };
+}
+
+export function selectService(booking: Booking, serviceId: string): Booking {
+  const service = serviceById(serviceId);
+  if (!service) return booking;
+  const specialty = specialties.find((item) => item.id === service.specialtyId);
+  return {
+    ...booking,
+    serviceId: service.id,
+    specialtyId: specialty?.id ?? "__catalogo",
+    professional: specialty?.professional ?? "Profissional a confirmar",
+    date: availableDates(specialty?.id ?? "__catalogo")[0],
+    time: specialty?.times[0] ?? catalogTimes[0],
   };
 }
 
@@ -224,12 +249,14 @@ export const defaultPatient: Patient = {
 };
 
 export function createDraft(): Booking {
+  const specialty = specialties[0];
   return {
-    specialtyId: specialties[0].id,
-    professional: specialties[0].professional,
-    date: availableDates(specialties[0].id)[0],
-    time: specialties[0].times[0],
+    specialtyId: specialty.id,
+    professional: specialty.professional,
+    date: availableDates(specialty.id)[0],
+    time: specialty.times[0],
     patient: { ...defaultPatient },
+    serviceId: serviceById(`consulta-${specialty.id}`)?.id,
   };
 }
 

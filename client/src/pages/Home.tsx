@@ -51,6 +51,11 @@ import {
   writeAppointments,
   writeConfirmed,
 } from "../lib/appointment-storage";
+import {
+  catalogCounts,
+  catalogSpecialties,
+  serviceCatalog,
+} from "../lib/catalog";
 
 import {
   Brand,
@@ -549,6 +554,22 @@ function SpecialtiesPage({ go }: { go: (path: string) => void }) {
           <SpecialtyCard key={item.id} specialty={item} go={go} />
         ))}
       </section>
+      <section className="container catalog-specialties">
+        <SectionHeading
+          eyebrow="Catálogo ampliado"
+          title="Outras áreas disponíveis"
+          description="As áreas abaixo também estão cadastradas no catálogo e podem ser escolhidas no agendamento."
+        />
+        <div className="info-specialty-links">
+          {catalogSpecialties
+            .filter((item) => item.source === "imagem")
+            .map((item) => (
+              <Button key={item.id} variant="soft" onClick={() => go("/agendamento")}>
+                {item.name} <ArrowRight size={14} />
+              </Button>
+            ))}
+        </div>
+      </section>
       <section className="container small-note">
         <MessageCircle size={18} />
         <p>
@@ -833,90 +854,69 @@ function InfoPage({ go }: { go: (path: string) => void }) {
 }
 
 function ServicesPage({ go }: { go: (path: string) => void }) {
-  const services: {
-    icon: CareIconName;
-    title: string;
-    description: string;
-    note: string;
-  }[] = [
-    {
-      icon: "services",
-      title: "Exames laboratoriais",
-      description: "Informações gerais para você entender como se preparar.",
-      note: "Consulte orientações",
-    },
-    {
-      icon: "care",
-      title: "Avaliações clínicas",
-      description:
-        "Atendimentos de cuidado integral para diferentes necessidades.",
-      note: "Ver especialidades",
-    },
-    {
-      icon: "heart",
-      title: "Acompanhamento em saúde",
-      description:
-        "Orientações para acompanhar seu cuidado com mais tranquilidade.",
-      note: "Falar com a equipe",
-    },
-  ];
+  const categories = [
+    { id: "consulta", label: "Consultas", icon: "care" as const },
+    { id: "exame", label: "Exames", icon: "services" as const },
+    { id: "procedimento", label: "Procedimentos", icon: "specialties" as const },
+  ] as const;
   return (
     <main className="content-page">
       <PageIntro
         eyebrow="Serviços para você"
-        title="Encontre o que precisa antes de ir"
-        description="Informações organizadas para reduzir dúvidas e deixar seu atendimento mais tranquilo."
+        title="Consultas, exames e procedimentos"
+        description="Escolha um item do catálogo e avance para a seleção de data e horário no agendamento."
         action="Agendar atendimento"
         go={go}
       />
-      <section className="container services-layout">
-        <div className="service-list">
-          {services.map((item) => (
-            <article className="service-card" key={item.title}>
-              <div className="service-icon">
-                <CareIcon name={item.icon} size={25} />
-              </div>
-              <div>
-                <span className="eyebrow">Serviço disponível</span>
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
-                <button
-                  onClick={() =>
-                    go(
-                      item.title.includes("Avaliações")
-                        ? "/especialidades"
-                        : "/ajuda",
-                    )
-                  }
-                >
-                  {item.note} <ArrowRight size={15} />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-        <aside className="orientation-card">
-          <div className="orientation-icon">
-            <Info size={21} />
-          </div>
-          <span className="eyebrow">Importante</span>
-          <h3>As orientações podem variar.</h3>
-          <p>
-            Antes de qualquer exame ou procedimento, confirme as instruções com
-            a equipe da clínica. Esta página reúne informações gerais e não
-            substitui uma orientação profissional.
-          </p>
-          <Button variant="soft" onClick={() => go("/ajuda")}>
-            Tirar dúvidas <ArrowRight size={16} />
-          </Button>
-        </aside>
+      <section className="container catalog-summary" aria-label="Resumo do catálogo">
+        <span><strong>{catalogCounts.consulta}</strong> consultas</span>
+        <span><strong>{catalogCounts.exame}</strong> exames</span>
+        <span><strong>{catalogCounts.procedimento}</strong> procedimentos</span>
+        <span><strong>{catalogSpecialties.length}</strong> especialidades</span>
       </section>
+      <div className="container catalog-groups">
+        {categories.map((category) => {
+          const items = serviceCatalog.filter(
+            (service) => service.category === category.id,
+          );
+          return (
+            <section className="catalog-group" key={category.id}>
+              <div className="section-title-row">
+                <div>
+                  <span className="eyebrow">{items.length} itens cadastrados</span>
+                  <h2>{category.label}</h2>
+                </div>
+                <CareIcon name={category.icon} size={24} />
+              </div>
+              <div className="service-list">
+                {items.map((item) => (
+                  <article className="service-card" key={item.id}>
+                    <div className="service-icon">
+                      <CareIcon name={category.icon} size={25} />
+                    </div>
+                    <div>
+                      <span className="eyebrow">{item.specialtyName}</span>
+                      <h2>{item.name}</h2>
+                      <p>{item.group}{item.pricing ? ` · ${item.pricing}` : ""}</p>
+                      {item.notes && <p>{item.notes}</p>}
+                      <button onClick={() => go("/agendamento")}>
+                        Agendar este item <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
       <section className="container service-note">
         <ShieldCheck size={18} />
         <div>
-          <strong>Informações importantes</strong>
+          <strong>Orientações e disponibilidade</strong>
           <p>
-            As orientações podem variar conforme o atendimento. Fale com a equipe para confirmar os detalhes.
+            Os itens podem ser escolhidos no agendamento. Confirme preparo,
+            documentos, valores e disponibilidade definitiva com a equipe.
           </p>
         </div>
       </section>

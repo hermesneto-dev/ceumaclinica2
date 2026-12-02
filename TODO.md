@@ -51,9 +51,9 @@ As regras responsivas recuperadas foram preservadas, e os novos componentes fora
 
 ## Evidências e limites da etapa
 
-O logo original foi recuperado do conteúdo do histórico exportado. O código foi separado em páginas, componentes compartilhados, jornada do MVP e lógica de agenda/cadastro. As datas são ISO e futuras, nos dias da semana da especialidade; todas as cinco especialidades podem ser escolhidas. A confirmação cria um registro com protocolo do MVP na memória, e a prévia de WhatsApp usa o rascunho ou registro explicitamente selecionado. Cadastro e revisão incluem tipo de atendimento necessário sem solicitar sintomas ou dados clínicos reais.
+O logo original foi recuperado do conteúdo do histórico exportado. O código foi separado em páginas, componentes compartilhados, jornada de agendamento e lógica de agenda/cadastro. As datas são ISO e futuras, nos dias da semana da especialidade; as 11 especialidades do catálogo podem ser escolhidas. A confirmação cria um registro com protocolo na memória, e a prévia de WhatsApp usa o rascunho ou registro explicitamente selecionado. Cadastro e revisão incluem tipo de atendimento necessário sem solicitar sintomas ou dados clínicos reais.
 
-TypeScript (inclusive checagem de importações não utilizadas), 38 testes de lógica/renderização estática, build de produção e `git diff --check` passaram. O Preview foi capturado em desktop/mobile para home, especialidades, agendamento, agendamentos, ajuda e apresentação acadêmica. O manifesto agora contém 14 rotas. A publicação automática está desligada e este projeto não foi publicado.
+TypeScript (inclusive checagem de importações não utilizadas), 49 testes de lógica/renderização estática, build de produção e `git diff --check` passaram. O catálogo contém 11 especialidades e 115 serviços selecionáveis. O Preview foi capturado em desktop/mobile para home, especialidades, agendamento, serviços, agendamentos, ajuda e apresentação acadêmica. O manifesto agora contém 14 rotas. A publicação automática está desligada e este projeto não foi publicado.
 
 Os dados de MVP agora permanecem somente no `localStorage` deste navegador para facilitar apresentações; não são enviados à clínica. Foram incluídos calendário mensal, edição/cancelamento locais, busca por termos relacionados, FAQ, controles de alto contraste/texto maior e área acadêmica. Telefones, endereço, profissionais, serviços e horários continuam informativos; não devem ser usados para buscar atendimento real.
 
@@ -63,3 +63,11 @@ Os dados de MVP agora permanecem somente no `localStorage` deste navegador para 
 - [x] Registrar em `supabase/schema.sql` a tabela inicial, os índices, os estados permitidos e RLS ativado, sem liberar leitura ou gravação pública de dados pessoais.
 - [x] Documentar em `supabase/README.md` a ordem de implantação, o uso obrigatório de autenticação/Edge Function e a regra de nunca enviar `service_role` ao navegador.
 - [ ] Definir com a clínica o modelo de identificação do paciente e implementar autenticação, Edge Function/API, políticas RLS, validação de disponibilidade no servidor e migração do modo local.
+
+## 10. Catálogo de consultas, exames e procedimentos
+- [x] Analisar as cinco imagens enviadas e cadastrar especialidades, consultas, exames e procedimentos no frontend.
+- [x] Separar o catálogo por consultas, exames e procedimentos e agrupar os itens por especialidade quando essa relação estiver disponível.
+- [x] Disponibilizar todos os serviços cadastrados no seletor da jornada de agendamento, inclusive itens que ainda não possuem agenda específica.
+- [x] Evitar duplicidades e cobrir contagens, categorias, IDs e seleção de serviço com testes automatizados.
+- [x] Documentar a transcrição, as contagens e os trechos de baixa nitidez em `catalog-review.md`.
+- [ ] Confirmar com a clínica os cinco pontos de transcrição sinalizados no relatório antes da implantação do catálogo definitivo.
