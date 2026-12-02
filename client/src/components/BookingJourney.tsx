@@ -982,7 +982,7 @@ export function WhatsAppPage({ booking, go }: { booking: Booking; go: Go }) {
             </button>
             <div className="wa-avatar">
               <img
-                src="/brand/clinic-escola-mark.svg"
+                src="/brand/clinic-escola-butterfly.png"
                 width={27}
                 height={27}
                 alt=""

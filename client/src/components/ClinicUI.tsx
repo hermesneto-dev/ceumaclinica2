@@ -8,7 +8,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       aria-label="Clínica-Escola Integrada Ana Lúcia Chaves Fecury"
     >
       <div className="brand-mark">
-        <img src="/brand/clinic-escola-mark.svg" alt="" aria-hidden="true" />
+        <img
+          src="/brand/clinic-escola-butterfly.png"
+          alt=""
+          aria-hidden="true"
+        />
       </div>
       <div>
         <strong>Clínica-Escola Integrada</strong>
