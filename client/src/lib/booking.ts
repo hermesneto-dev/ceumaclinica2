@@ -111,11 +111,9 @@ const catalogSpecialtyPresentation: Record<string, Pick<Specialty, "icon" | "ton
 };
 
 /** Especialidades disponíveis especificamente no fluxo de seleção do agendamento. */
-export const bookingSpecialties: Specialty[] = [
-  ...specialties,
-  ...catalogSpecialties
-    .filter((item) => item.source === "imagem")
-    .map((item) => {
+export const bookingSpecialties: Specialty[] = catalogSpecialties
+  .filter((item) => item.source === "imagem")
+  .map((item) => {
       const presentation = catalogSpecialtyPresentation[item.id] ?? {
         icon: "services" as const,
         tone: "teal",
@@ -133,8 +131,10 @@ export const bookingSpecialties: Specialty[] = [
         days: "Segundas a sextas",
         times: ["08:00", "09:00", "10:00", "14:00", "15:00", "16:00"],
       };
-    }),
-];
+    });
+
+/** Lista única exibida nas páginas públicas e no seletor de agendamento. */
+export const visibleSpecialties = bookingSpecialties;
 
 export type Appointment = Booking & { protocol: string };
 

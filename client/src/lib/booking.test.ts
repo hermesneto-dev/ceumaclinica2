@@ -46,13 +46,11 @@ describe("agenda de atendimento", () => {
       }
     });
   }
-  it("preserva a especialidade do detalhe, incluindo dermatologia, sem perder o paciente", () => {
+  it("preserva a especialidade do detalhe, incluindo biomedicina, sem perder o paciente", () => {
     const draft = createDraft();
-    const next = selectSpecialty(draft, "dermatologia");
-    expect(next.specialtyId).toBe("dermatologia");
-    expect(next.professional).toBe(
-      specialties.find((item) => item.id === "dermatologia")?.professional,
-    );
+    const next = selectSpecialty(draft, "biomedicina");
+    expect(next.specialtyId).toBe("biomedicina");
+    expect(next.professional).toBe("Equipe da clínica");
     expect(next.patient).toEqual(draft.patient);
     expect(validSelection(next)).toBe(true);
   });
@@ -61,7 +59,7 @@ describe("agenda de atendimento", () => {
     expect(validSelection(draft)).toBe(true);
     expect(validSelection({ ...draft, date: "2026-11-12" })).toBe(false);
     expect(validSelection({ ...draft, time: "23:00" })).toBe(false);
-    expect(validSelection({ ...draft, time: "16:00" })).toBe(false);
+    expect(validSelection({ ...draft, time: "17:00" })).toBe(false);
     expect(unavailableTime("clinica-medica", "16:00")).toBe(true);
   });
   it("trata a virada de ano sem rótulos fixos", () => {
@@ -123,22 +121,17 @@ describe("cadastro", () => {
     expect(validSelection(next)).toBe(true);
   });
   it("oferece uma categoria de serviço para cada especialidade cadastrada", () => {
-    expect(bookingSpecialties).toHaveLength(11);
+    expect(bookingSpecialties).toHaveLength(6);
     for (const specialty of bookingSpecialties) {
       expect(serviceBySpecialty(specialty.id)).toBeGreaterThan(0);
     }
-    const cardiology = selectSpecialty(createDraft(), "cardiologia");
-    expect(cardiology.serviceId).toBe("consulta-cardiologia");
+    const biomedicina = selectSpecialty(createDraft(), "biomedicina");
+    expect(biomedicina.serviceId).toBe("consulta-biomedicina");
   });
 });
 
 function serviceBySpecialty(specialtyId: string): number {
   return [
-    "consulta-clinica-medica",
-    "consulta-cardiologia",
-    "consulta-ginecologia",
-    "consulta-pediatria",
-    "consulta-dermatologia",
     "consulta-biomedicina",
     "consulta-estetica",
     "consulta-fisioterapia",

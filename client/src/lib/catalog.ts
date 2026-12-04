@@ -293,7 +293,6 @@ const imageServices: CatalogService[] = [
 ];
 
 export const serviceCatalog: CatalogService[] = [
-  ...siteConsultations,
   ...imageSpecialtyConsultations,
   ...imageServices,
 ].map((service) => ({

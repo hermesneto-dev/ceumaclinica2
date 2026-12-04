@@ -31,7 +31,7 @@ import { useLocation } from "wouter";
 import { CareIcon, type CareIconName } from "../components/CareIcon";
 
 import {
-  specialties,
+  visibleSpecialties,
   availableDates,
   dateParts,
   createDraft,
@@ -226,14 +226,6 @@ function HomePage({ go }: { go: (path: string) => void }) {
                   Consultar especialidades
                 </Button>
               </div>
-              <div className="hero-support">
-                <div className="avatar-stack">
-                  <span>MC</span>
-                  <span>LR</span>
-                  <span>AS</span>
-                </div>
-                <span>Mais autonomia para o seu cuidado</span>
-              </div>
             </div>
             <div className="hero-card-wrap">
               <div className="hero-card">
@@ -250,16 +242,16 @@ function HomePage({ go }: { go: (path: string) => void }) {
                 <div className="hero-appointment">
                   <div className="date-tile">
                     <strong>
-                      {dateParts(availableDates("clinica-medica")[0]).day}
+                      {dateParts(availableDates("biomedicina")[0]).day}
                     </strong>
                     <span>
                       {dateParts(
-                        availableDates("clinica-medica")[0],
+                        availableDates("biomedicina")[0],
                       ).month.toUpperCase()}
                     </span>
                   </div>
                   <div>
-                    <span className="appointment-label">Clínica médica</span>
+                    <span className="appointment-label">Biomedicina</span>
                     <h3>Consulta de rotina</h3>
                     <p>
                       <Clock3 size={14} /> Horário disponível · 09:30
@@ -502,17 +494,18 @@ function SpecialtyCard({
 function SpecialtiesPage({ go }: { go: (path: string) => void }) {
   const [search, setSearch] = useState("");
   const relatedTerms: Record<string, string> = {
-    cardiologia: "coração cardiovascular pressão",
-    "clinica-medica": "clínico geral consulta rotina prevenção",
-    ginecologia: "mulher feminino prevenção",
-    pediatria: "criança adolescente infantil",
-    dermatologia: "pele cabelo unhas",
+    biomedicina: "exames análises laboratório estética",
+    estetica: "facial corporal capilar beleza",
+    fisioterapia: "movimento reabilitação",
+    fonoaudiologia: "comunicação audição linguagem",
+    odontologia: "dentes boca saúde bucal",
+    psicologia: "saúde emocional mente",
   };
-  const filtered = specialties.filter(
+  const filtered = visibleSpecialties.filter(
     (item) =>
       item.name.toLowerCase().includes(search.toLowerCase()) ||
       item.description.toLowerCase().includes(search.toLowerCase()) ||
-      relatedTerms[item.id].includes(search.toLowerCase().trim()),
+      (relatedTerms[item.id] ?? "").includes(search.toLowerCase().trim()),
   );
   return (
     <main className="content-page">
@@ -554,22 +547,6 @@ function SpecialtiesPage({ go }: { go: (path: string) => void }) {
         {filtered.map((item) => (
           <SpecialtyCard key={item.id} specialty={item} go={go} />
         ))}
-      </section>
-      <section className="container catalog-specialties">
-        <SectionHeading
-          eyebrow="Catálogo ampliado"
-          title="Outras áreas disponíveis"
-          description="As áreas abaixo também estão cadastradas no catálogo e podem ser escolhidas no agendamento."
-        />
-        <div className="info-specialty-links">
-          {catalogSpecialties
-            .filter((item) => item.source === "imagem")
-            .map((item) => (
-              <Button key={item.id} variant="soft" onClick={() => go("/agendamento")}>
-                {displayCatalogName(item.name)} <ArrowRight size={14} />
-              </Button>
-            ))}
-        </div>
       </section>
       <section className="container small-note">
         <MessageCircle size={18} />
@@ -827,7 +804,7 @@ function InfoPage({ go }: { go: (path: string) => void }) {
           className="info-specialty-links"
           aria-label="Especialidades disponíveis"
         >
-          {specialties.map((item) => (
+          {visibleSpecialties.map((item) => (
             <Button
               key={item.id}
               variant="soft"
@@ -1168,7 +1145,7 @@ export default function Home() {
     setLocation("/whatsapp");
   };
   const cleanPath = location.split("?")[0];
-  const specialty = specialties.find(
+  const specialty = visibleSpecialties.find(
     (item) => cleanPath === `/especialidades/${item.id}`,
   );
   const startBooking = (id?: string) => {

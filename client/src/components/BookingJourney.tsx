@@ -544,7 +544,7 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
             label="Especialidade"
             value={
               bookingSpecialties.find((item) => item.id === booking.specialtyId)
-                ?.name ?? "Clínica médica"
+                ?.name ?? "Biomedicina"
             }
           />
           <SummaryRow

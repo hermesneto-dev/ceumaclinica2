@@ -6,11 +6,7 @@ import Home from "./Home";
 const routes = [
   "/",
   "/especialidades",
-  "/especialidades/clinica-medica",
-  "/especialidades/cardiologia",
-  "/especialidades/ginecologia",
-  "/especialidades/pediatria",
-  "/especialidades/dermatologia",
+  "/especialidades/biomedicina",
   "/agendamento",
   "/cadastro",
   "/confirmacao",
@@ -60,12 +56,12 @@ describe("páginas principais", () => {
   });
   it("mostra todas as especialidades e estado semântico de seleção", () => {
     const html = render("/agendamento");
-    expect(html).toContain("Dermatologia");
+    expect(html).toContain("Biomedicina");
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("Próximas datas");
-    expect(html).toContain("Serviços de Clínica médica");
-    expect(html).toContain("Clínica médica");
-    expect(html).not.toContain("Acido urico");
+    expect(html).toContain("Serviços de Biomedicina");
+    expect(html).toContain("Biomedicina");
+    expect(html).toContain("Acido urico");
   });
   it("exibe o catálogo completo agrupado por categoria", () => {
     const html = render("/servicos");
@@ -79,10 +75,10 @@ describe("páginas principais", () => {
     expect(html).not.toContain("Você receberá");
   });
   it("mostra horários disponíveis no detalhe da especialidade", () => {
-    const html = render("/especialidades/clinica-medica");
+    const html = render("/especialidades/biomedicina");
     expect(html).toContain("Horários disponíveis");
     expect(html).toContain("08:00");
-    expect(html).not.toContain("16:00");
+    expect(html).toContain("16:00");
   });
   it("inclui tipo de atendimento sem solicitar dados clínicos", () => {
     const html = render("/cadastro");

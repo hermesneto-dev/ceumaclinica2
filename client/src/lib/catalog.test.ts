@@ -25,11 +25,11 @@ describe("catálogo da clínica", () => {
     const ids = serviceCatalog.map((service) => service.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(catalogCounts).toEqual({
-      consulta: 11,
+      consulta: 6,
       exame: 41,
       procedimento: 63,
     });
-    expect(serviceCatalog).toHaveLength(115);
+    expect(serviceCatalog).toHaveLength(110);
     expect(serviceCatalog.every((service) => service.scheduleAvailable)).toBe(true);
   });
 
