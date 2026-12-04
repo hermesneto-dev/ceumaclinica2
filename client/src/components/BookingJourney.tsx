@@ -214,7 +214,9 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
               <div>
                 <strong>{specialty.professional}</strong>
                 <span>
-                  {selectedService?.specialtyName ?? specialty.name} · profissional informado
+                  {selectedService?.specialtyName
+                    ? displayCatalogName(selectedService.specialtyName)
+                    : displayCatalogName(specialty.name)} · profissional informado
                 </span>
               </div>
               <CheckCircle2 size={19} />
@@ -322,12 +324,12 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
           <SummaryRow
             icon={<CareIcon name="care" size={18} />}
             label="Serviço"
-            value={selectedService ? displayCatalogName(selectedService.name) : specialty.name}
+            value={selectedService ? displayCatalogName(selectedService.name) : displayCatalogName(specialty.name)}
           />
           <SummaryRow
             icon={<CareIcon name="care" size={18} />}
             label="Área"
-            value={selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}
+            value={selectedService ? displayCatalogName(selectedService.specialtyName) : displayCatalogName(specialty.name)}
           />
           <SummaryRow
             icon={<UserRound size={16} />}
@@ -615,7 +617,7 @@ export function ReviewPage({
             <SummaryRow
               icon={<Stethoscope size={16} />}
               label="Especialidade"
-              value={selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}
+              value={selectedService ? displayCatalogName(selectedService.specialtyName) : displayCatalogName(specialty.name)}
             />
             <SummaryRow
               icon={<UserRound size={16} />}
@@ -720,7 +722,7 @@ export function SuccessPage({
             )}
             <div>
               <small>Especialidade</small>
-              <strong>{selectedService ? displayCatalogName(selectedService.specialtyName) : specialty.name}</strong>
+              <strong>{selectedService ? displayCatalogName(selectedService.specialtyName) : displayCatalogName(specialty.name)}</strong>
             </div>
             <div>
               <small>Data e horário</small>
@@ -879,7 +881,7 @@ export function AppointmentsPage({
                       </div>
                       <div>
                         <span className="eyebrow">{specialty.eyebrow}</span>
-                        <h2>{specialty.name}</h2>
+                        <h2>{displayCatalogName(specialty.name)}</h2>
                         <p>
                           <UserRound size={15} /> {item.professional} · informado
                         </p>
@@ -1004,7 +1006,7 @@ export function WhatsAppPage({ booking, go }: { booking: Booking; go: Go }) {
               </p>
               <div className="message-detail">
                 <span>Especialidade</span>
-                <strong>{specialty.name}</strong>
+                <strong>{displayCatalogName(specialty.name)}</strong>
                 <span>Data</span>
                 <strong>
                   {formatDate(booking.date)} · {booking.time}

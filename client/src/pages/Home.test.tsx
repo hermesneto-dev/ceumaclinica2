@@ -63,6 +63,13 @@ describe("páginas principais", () => {
     expect(html).toContain("Biomedicina");
     expect(html).toContain("Acido urico");
   });
+  it("exibe os nomes das especialidades com capitalização natural", () => {
+    const html = render("/especialidades");
+    expect(html).toContain("Biomedicina");
+    expect(html).not.toContain("BIOMEDICINA");
+    expect(html).toContain("Fonoaudiologia");
+    expect(html).not.toContain("FONOAUDIOLOGIA");
+  });
   it("exibe o catálogo completo agrupado por categoria", () => {
     const html = render("/servicos");
     expect(html).toContain("Consultas, exames e procedimentos");

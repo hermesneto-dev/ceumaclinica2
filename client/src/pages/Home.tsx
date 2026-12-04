@@ -480,7 +480,7 @@ function SpecialtyCard({
         </span>
       </div>
       <span className="eyebrow">{specialty.eyebrow}</span>
-      <h3>{specialty.name}</h3>
+      <h3>{displayCatalogName(specialty.name)}</h3>
       <p>{specialty.description}</p>
       <span className="data-badge">Horários disponíveis</span>
       <small className="specialty-days">{specialty.days} · horários de atendimento</small>
@@ -576,7 +576,7 @@ function SpecialtyDetailPage({
           <ArrowLeft size={15} /> Especialidades
         </button>
         <ChevronRight size={14} />
-        <span>{specialty.name}</span>
+        <span>{displayCatalogName(specialty.name)}</span>
       </div>
       <section className="container detail-layout">
         <div className={`detail-hero ${specialty.tone}`}>
@@ -584,7 +584,7 @@ function SpecialtyDetailPage({
             <CareIcon name={specialty.icon} size={35} />
           </div>
           <span className="eyebrow">{specialty.eyebrow}</span>
-          <h1>{specialty.name}</h1>
+          <h1>{displayCatalogName(specialty.name)}</h1>
           <p>{specialty.detail}</p>
           <div className="detail-tags">
             <span>
