@@ -46,12 +46,14 @@ import {
   type Appointment,
 } from "../lib/booking";
 import { displayCatalogName, serviceCatalog, serviceById } from "../lib/catalog";
+import { loginAccount, registerAccount, type ClientAccount } from "../lib/auth-storage";
 
 type Go = (path: string) => void;
 type DraftProps = {
   booking: Booking;
   setBooking: Dispatch<SetStateAction<Booking>>;
   go: Go;
+  onAuthenticated?: (account: ClientAccount) => void;
 };
 
 export function PrivacyNotice({ children }: { children?: ReactNode }) {
@@ -389,14 +391,14 @@ function InputField({
   );
 }
 
-export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
+export function PatientFormPage({ booking, setBooking, go, onAuthenticated }: DraftProps) {
   const [patient, setPatient] = useState({ ...booking.patient });
   const [accountPassword, setAccountPassword] = useState("");
   const [accountPasswordConfirmation, setAccountPasswordConfirmation] = useState("");
   const [error, setError] = useState("");
   const update = (key: keyof Patient) => (value: string) =>
     setPatient((prev) => ({ ...prev, [key]: value }));
-  const submit = (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const accountEmail = patient.email.trim();
     const error = !accountEmail
@@ -410,11 +412,28 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
       setError(error);
       return;
     }
+    let account: ClientAccount;
+    try {
+      account = await registerAccount({
+        email: accountEmail,
+        password: accountPassword,
+        name: patient.name,
+        phone: patient.phone,
+      });
+    } catch (accountError) {
+      setError(
+        accountError instanceof Error
+          ? accountError.message
+          : "Não foi possível criar sua conta.",
+      );
+      return;
+    }
     setError("");
     setBooking((prev) => ({
       ...prev,
       patient: { ...patient, name: patient.name.trim() },
     }));
+    onAuthenticated?.(account);
     go("/agendamento");
   };
   return (
@@ -554,6 +573,9 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
             >
               <ArrowLeft size={16} /> Voltar
             </Button>
+            <Button type="button" variant="ghost" onClick={() => go("/login")}>
+              Já tenho uma conta
+            </Button>
             <Button type="submit">
               Continuar para escolher atendimento <ArrowRight size={17} />
             </Button>
@@ -579,6 +601,94 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
           <button className="edit-link" onClick={() => go("/privacidade")}>
             Privacidade e uso de dados <ShieldCheck size={14} />
           </button>
+        </aside>
+      </section>
+    </main>
+  );
+}
+
+export function LoginPage({
+  go,
+  onAuthenticated,
+}: {
+  go: Go;
+  onAuthenticated: (account: ClientAccount) => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    try {
+      const account = await loginAccount(email, password);
+      onAuthenticated(account);
+      go("/agendamento");
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error ? loginError.message : "Não foi possível entrar.",
+      );
+    }
+  };
+  return (
+    <main className="content-page booking-page">
+      <PageIntro
+        eyebrow="Área do paciente"
+        title="Entre na sua conta"
+        description="Use o e-mail e a senha cadastrados para consultar exames e agendamentos."
+        go={go}
+      />
+      <Progress current={1} />
+      <section className="container form-layout">
+        <form className="patient-form" onSubmit={submit}>
+          <div className="section-title-row">
+            <div>
+              <span className="eyebrow">Login</span>
+              <h2>Acesse seu perfil</h2>
+            </div>
+          </div>
+          <PrivacyNotice>
+            Depois do login, você poderá escolher um atendimento e consultar seu histórico.
+          </PrivacyNotice>
+          <div className="field-grid">
+            <InputField
+              label="E-mail"
+              value={email}
+              onChange={setEmail}
+              placeholder="pessoa@example.com"
+              type="email"
+              required
+            />
+            <InputField
+              label="Senha"
+              value={password}
+              onChange={setPassword}
+              placeholder="Sua senha"
+              type="password"
+              required
+            />
+          </div>
+          {error && (
+            <p className="form-error" role="alert">
+              <CircleHelp size={16} /> {error}
+            </p>
+          )}
+          <div className="form-actions">
+            <Button variant="ghost" type="button" onClick={() => go("/cadastro")}>
+              Criar uma conta
+            </Button>
+            <Button type="submit">
+              Entrar <ArrowRight size={17} />
+            </Button>
+          </div>
+        </form>
+        <aside className="booking-summary sticky-summary">
+          <span className="eyebrow">Acesso protegido</span>
+          <h3>Seus dados ficam vinculados à sua conta.</h3>
+          <div className="summary-divider" />
+          <p className="schedule-explanation">
+            O perfil reúne exames vinculados e histórico de agendamentos para consulta.
+          </p>
         </aside>
       </section>
     </main>
@@ -974,10 +1084,12 @@ export function ProfilePage({
   booking,
   appointments,
   go,
+  onLogout,
 }: {
   booking: Booking;
   appointments: Appointment[];
   go: Go;
+  onLogout: () => void;
 }) {
   const examAppointments = appointments.filter(
     (item) => serviceById(item.serviceId)?.category === "exame",
@@ -1002,6 +1114,7 @@ export function ProfilePage({
               <p>{patient.email || "E-mail ainda não informado"}</p>
               <small>{patient.phone || "Telefone ainda não informado"}</small>
             </div>
+            <button className="edit-link" onClick={onLogout}>Sair da conta</button>
           </article>
           <section className="info-bottom profile-section">
             <SectionHeading

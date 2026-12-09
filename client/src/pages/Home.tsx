@@ -67,6 +67,7 @@ import {
 import {
   BookingPage,
   PatientFormPage,
+  LoginPage,
   ReviewPage,
   SuccessPage,
   AppointmentsPage,
@@ -75,6 +76,11 @@ import {
   PrivacyPage,
   MissingConfirmationPage,
 } from "../components/BookingJourney";
+import {
+  logoutAccount,
+  readSessionAccount,
+  type ClientAccount,
+} from "../lib/auth-storage";
 
 const navItems = [
   ["Início", "/"],
@@ -1126,6 +1132,24 @@ export default function Home() {
   const [largeText, setLargeText] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("ceuma-large-text") === "true");
   const [accessibilityHidden, setAccessibilityHidden] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("ceuma-accessibility-hidden") === "true");
   const [messageBooking, setMessageBooking] = useState<Booking | null>(null);
+  const [account, setAccount] = useState<ClientAccount | null>(readSessionAccount);
+  const authenticate = (client: ClientAccount) => {
+    setAccount(client);
+    setBooking((prev) => ({
+      ...prev,
+      patient: {
+        ...prev.patient,
+        name: client.name,
+        email: client.email,
+        phone: client.phone,
+      },
+    }));
+  };
+  const logout = () => {
+    logoutAccount();
+    setAccount(null);
+    go("/login");
+  };
   const go = (path: string) => {
     if (
       ["/agendamento", "/cadastro", "/confirmacao", "/whatsapp"].includes(path)
@@ -1213,11 +1237,22 @@ export default function Home() {
       />
     );
   else if (cleanPath === "/agendamento")
-    content = <BookingPage booking={booking} setBooking={setBooking} go={go} />;
+    content = account ? (
+      <BookingPage booking={booking} setBooking={setBooking} go={go} />
+    ) : (
+      <LoginPage go={go} onAuthenticated={authenticate} />
+    );
   else if (cleanPath === "/cadastro")
     content = (
-      <PatientFormPage booking={booking} setBooking={setBooking} go={go} />
+      <PatientFormPage
+        booking={booking}
+        setBooking={setBooking}
+        go={go}
+        onAuthenticated={authenticate}
+      />
     );
+  else if (cleanPath === "/login")
+    content = <LoginPage go={go} onAuthenticated={authenticate} />;
   else if (cleanPath === "/confirmacao")
     content = <ReviewPage booking={booking} go={go} confirm={confirm} />;
   else if (cleanPath === "/sucesso")
@@ -1242,7 +1277,11 @@ export default function Home() {
       />
     );
   else if (cleanPath === "/perfil")
-    content = <ProfilePage booking={booking} appointments={appointments} go={go} />;
+    content = account ? (
+      <ProfilePage booking={booking} appointments={appointments} go={go} onLogout={logout} />
+    ) : (
+      <LoginPage go={go} onAuthenticated={authenticate} />
+    );
   else if (cleanPath === "/informacoes") content = <InfoPage go={go} />;
   else if (cleanPath === "/servicos") content = <ServicesPage go={go} />;
   else if (cleanPath === "/ajuda") content = <HelpPage go={go} />;

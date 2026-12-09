@@ -21,6 +21,10 @@
       "title": "Cadastro do paciente"
     },
     {
+      "path": "/login",
+      "title": "Login do paciente"
+    },
+    {
       "path": "/confirmacao",
       "title": "Revisão dos dados"
     },
