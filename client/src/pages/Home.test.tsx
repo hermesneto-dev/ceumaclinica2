@@ -14,6 +14,7 @@ const routes = [
   "/sucesso",
   "/agendamentos",
   "/perfil",
+  "/admin",
   "/informacoes",
   "/servicos",
   "/ajuda",
@@ -107,6 +108,14 @@ describe("páginas principais", () => {
     const html = render("/perfil");
     expect(html).toContain("Entre na sua conta");
     expect(html).toContain("consultar exames e agendamentos");
+  });
+  it("apresenta o painel administrativo geral", () => {
+    const html = render("/admin");
+    expect(html).toContain("Painel administrativo");
+    expect(html).toContain("Usuários");
+    expect(html).toContain("Agendamentos");
+    expect(html).toContain("Registrar médico");
+    expect(html).toContain("Registrar serviço");
   });
   it("oferece controles de acessibilidade com estados semânticos", () => {
     const html = render("/");

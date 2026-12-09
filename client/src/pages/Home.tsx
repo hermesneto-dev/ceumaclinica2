@@ -57,6 +57,7 @@ import {
   displayCatalogName,
   serviceCatalog,
 } from "../lib/catalog";
+import AdminPanel from "./AdminPanel";
 
 import {
   Brand,
@@ -1281,6 +1282,15 @@ export default function Home() {
       <ProfilePage booking={booking} appointments={appointments} go={go} onLogout={logout} />
     ) : (
       <LoginPage go={go} onAuthenticated={authenticate} />
+    );
+  else if (cleanPath === "/admin")
+    content = (
+      <AdminPanel
+        appointments={appointments}
+        setAppointments={setAppointments}
+        account={account}
+        go={go}
+      />
     );
   else if (cleanPath === "/informacoes") content = <InfoPage go={go} />;
   else if (cleanPath === "/servicos") content = <ServicesPage go={go} />;

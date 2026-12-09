@@ -41,6 +41,10 @@
       "title": "Meu perfil"
     },
     {
+      "path": "/admin",
+      "title": "Painel administrativo"
+    },
+    {
       "path": "/informacoes",
       "title": "Informações da clínica"
     },
