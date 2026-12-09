@@ -70,6 +70,7 @@ import {
   ReviewPage,
   SuccessPage,
   AppointmentsPage,
+  ProfilePage,
   WhatsAppPage,
   PrivacyPage,
   MissingConfirmationPage,
@@ -79,8 +80,9 @@ const navItems = [
   ["Início", "/"],
   ["Especialidades", "/especialidades"],
   ["Exames e serviços", "/servicos"],
-  ["Agendamento", "/agendamento"],
+  ["Agendamento", "/cadastro"],
   ["Meus agendamentos", "/agendamentos"],
+  ["Meu perfil", "/perfil"],
   ["Informações", "/informacoes"],
   ["Ajuda", "/ajuda"],
   ["Sobre o atendimento", "/sobre-proposta"],
@@ -124,7 +126,7 @@ function Header({
           ))}
           <Button
             onClick={() => {
-              go("/agendamento");
+              go("/cadastro");
               setOpen(false);
             }}
             className="nav-cta"
@@ -158,7 +160,7 @@ function Footer({ go, onShowAccessibility }: { go: (path: string) => void; onSho
         </div>
         <div className="footer-links">
           <strong>Atalhos</strong>
-          <button onClick={() => go("/agendamento")}>
+          <button onClick={() => go("/cadastro")}>
             Agendar atendimento
           </button>
           <button onClick={() => go("/especialidades")}>Especialidades</button>
@@ -213,7 +215,7 @@ function HomePage({ go }: { go: (path: string) => void }) {
               </p>
               <div className="hero-actions">
                 <Button
-                  onClick={() => go("/agendamento")}
+                  onClick={() => go("/cadastro")}
                   className="btn-light"
                 >
                   Agendar atendimento <ArrowRight size={18} />
@@ -274,7 +276,7 @@ function HomePage({ go }: { go: (path: string) => void }) {
         <section className="quick-actions container">
           <button
             className="quick-card quick-teal"
-            onClick={() => go("/agendamento")}
+            onClick={() => go("/cadastro")}
           >
             <span className="quick-icon">
               <CareIcon name="calendar" />
@@ -774,7 +776,7 @@ function InfoPage({ go }: { go: (path: string) => void }) {
           description="Agende online ou fale diretamente com a equipe pelo telefone e na recepção."
         />
         <div className="channel-grid">
-          <button onClick={() => go("/agendamento")}>
+          <button onClick={() => go("/cadastro")}>
             <CalendarDays />
             <strong>Quero agendar online</strong>
             <span>Escolho data e horário pelo site</span>
@@ -877,7 +879,7 @@ function ServicesPage({ go }: { go: (path: string) => void }) {
                       <h2>{displayCatalogName(item.name)}</h2>
                       <p>{item.group}{item.pricing ? ` · ${item.pricing}` : ""}</p>
                       {item.notes && <p>{item.notes}</p>}
-                      <button onClick={() => go("/agendamento")}>
+                      <button onClick={() => go("/cadastro")}>
                         Agendar este item <ArrowRight size={15} />
                       </button>
                     </div>
@@ -1151,7 +1153,7 @@ export default function Home() {
   const startBooking = (id?: string) => {
     setBooking((prev) => (id ? selectSpecialty(prev, id) : createDraft()));
     setMessageBooking(null);
-    go("/agendamento");
+    go("/cadastro");
   };
   const confirm = () => {
     if (!validSelection(booking) || validatePatient(booking.patient)) return;
@@ -1248,6 +1250,8 @@ export default function Home() {
         cancelAppointment={cancelAppointment}
       />
     );
+  else if (cleanPath === "/perfil")
+    content = <ProfilePage booking={booking} appointments={appointments} go={go} />;
   else if (cleanPath === "/informacoes") content = <InfoPage go={go} />;
   else if (cleanPath === "/servicos") content = <ServicesPage go={go} />;
   else if (cleanPath === "/ajuda") content = <HelpPage go={go} />;

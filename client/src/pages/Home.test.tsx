@@ -12,6 +12,7 @@ const routes = [
   "/confirmacao",
   "/sucesso",
   "/agendamentos",
+  "/perfil",
   "/informacoes",
   "/servicos",
   "/ajuda",
@@ -89,12 +90,21 @@ describe("páginas principais", () => {
   });
   it("inclui tipo de atendimento sem solicitar dados clínicos", () => {
     const html = render("/cadastro");
+    expect(html).toContain("Crie sua conta para continuar");
+    expect(html).toContain("Confirmar senha");
     expect(html).toContain("Tipo de atendimento (opcional)");
     expect(html).toContain("Não informe sintomas, diagnósticos");
   });
   it("apresenta FAQ e informações sobre o atendimento", () => {
     expect(render("/ajuda")).toContain("Dúvidas frequentes");
     expect(render("/sobre-proposta")).toContain("Sobre o atendimento");
+  });
+  it("apresenta o perfil do paciente com exames e histórico", () => {
+    const html = render("/perfil");
+    expect(html).toContain("Meu perfil");
+    expect(html).toContain("Exames vinculados à sua conta");
+    expect(html).toContain("Histórico de agendamentos");
+    expect(html).toContain("Login por e-mail e senha");
   });
   it("oferece controles de acessibilidade com estados semânticos", () => {
     const html = render("/");

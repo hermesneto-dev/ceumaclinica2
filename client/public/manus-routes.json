@@ -33,6 +33,10 @@
       "title": "Meus agendamentos"
     },
     {
+      "path": "/perfil",
+      "title": "Meu perfil"
+    },
+    {
       "path": "/informacoes",
       "title": "Informações da clínica"
     },

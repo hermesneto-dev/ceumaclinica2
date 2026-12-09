@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { CareIcon } from "./CareIcon";
-import { Button, PageIntro, Progress, SummaryRow } from "./ClinicUI";
+import { Button, PageIntro, Progress, SectionHeading, SummaryRow } from "./ClinicUI";
 import {
   bookingSpecialties,
   availableDatesInMonth,
@@ -101,7 +101,7 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
         description="Escolha um horário de atendimento. Você pode revisar tudo antes de concluir."
         go={go}
       />
-      <Progress current={1} />
+      <Progress current={2} />
       <section className="container booking-layout">
         <div className="booking-main">
           <PrivacyNotice />
@@ -311,10 +311,10 @@ export function BookingPage({ booking, setBooking, go }: DraftProps) {
           </div>
           <Button
             disabled={!validSelection(booking)}
-            onClick={() => go("/cadastro")}
+            onClick={() => go("/confirmacao")}
             className="continue-btn"
           >
-            Continuar para cadastro <ArrowRight size={18} />
+            Revisar agendamento <ArrowRight size={18} />
           </Button>
         </div>
         <aside className="booking-summary" aria-live="polite">
@@ -391,20 +391,23 @@ function InputField({
 
 export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
   const [patient, setPatient] = useState({ ...booking.patient });
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountPasswordConfirmation, setAccountPasswordConfirmation] = useState("");
   const [error, setError] = useState("");
   const update = (key: keyof Patient) => (value: string) =>
     setPatient((prev) => ({ ...prev, [key]: value }));
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const error = validatePatient(patient);
+    const accountEmail = patient.email.trim();
+    const error = !accountEmail
+      ? "Informe o e-mail que será usado para acessar sua conta."
+      : accountPassword.length < 8
+        ? "A senha deve ter pelo menos 8 caracteres."
+        : accountPassword !== accountPasswordConfirmation
+          ? "A confirmação da senha precisa ser igual à senha."
+          : validatePatient(patient);
     if (error) {
       setError(error);
-      return;
-    }
-    if (!validSelection(booking)) {
-      setError(
-        "Volte ao agendamento e escolha uma combinação de data e horário disponível.",
-      );
       return;
     }
     setError("");
@@ -412,17 +415,17 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
       ...prev,
       patient: { ...patient, name: patient.name.trim() },
     }));
-    go("/confirmacao");
+    go("/agendamento");
   };
   return (
     <main className="content-page booking-page">
       <PageIntro
-        eyebrow="Agendamento disponível"
-        title="Vamos preparar seu atendimento"
-        description="Preencha somente as informações necessárias para continuar."
+        eyebrow="Cadastro e acesso"
+        title="Crie sua conta para continuar"
+        description="Cadastre seus dados e use e-mail e senha para acompanhar seus exames e agendamentos."
         go={go}
       />
-      <Progress current={2} />
+      <Progress current={1} />
       <section className="container form-layout">
         <form
           className="patient-form"
@@ -431,14 +434,14 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
         >
           <div className="section-title-row">
             <div>
-              <span className="eyebrow">Dados do paciente</span>
-              <h2>Vamos preparar seu cadastro</h2>
+                <span className="eyebrow">Conta do paciente</span>
+                <h2>Crie seu acesso</h2>
             </div>
             <span className="required-note">* obrigatório</span>
           </div>
           <div id="privacy-form-note">
             <PrivacyNotice>
-              Preencha seus dados para organizar o atendimento. As informações ficam armazenadas somente neste dispositivo.
+              Crie sua conta com e-mail e senha. Depois, escolha a especialidade, o serviço, a data e o horário do atendimento.
             </PrivacyNotice>
           </div>
           <button
@@ -483,12 +486,31 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
               type="date"
             />
             <InputField
-              label="E-mail (opcional)"
+              label="E-mail da conta"
               value={patient.email}
               onChange={update("email")}
               placeholder="pessoa@example.com"
               type="email"
               maxLength={120}
+              required
+            />
+            <InputField
+              label="Senha"
+              value={accountPassword}
+              onChange={setAccountPassword}
+              placeholder="Pelo menos 8 caracteres"
+              type="password"
+              required
+              maxLength={72}
+            />
+            <InputField
+              label="Confirmar senha"
+              value={accountPasswordConfirmation}
+              onChange={setAccountPasswordConfirmation}
+              placeholder="Repita sua senha"
+              type="password"
+              required
+              maxLength={72}
             />
             <InputField
               label="Endereço (opcional)"
@@ -527,13 +549,13 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
               variant="ghost"
               onClick={() => {
                 setBooking((prev) => ({ ...prev, patient }));
-                go("/agendamento");
+                go("/");
               }}
             >
               <ArrowLeft size={16} /> Voltar
             </Button>
             <Button type="submit">
-              Revisar agendamento <ArrowRight size={17} />
+              Continuar para escolher atendimento <ArrowRight size={17} />
             </Button>
           </div>
         </form>
@@ -543,26 +565,17 @@ export function PatientFormPage({ booking, setBooking, go }: DraftProps) {
           <div className="summary-divider" />
           <SummaryRow
             icon={<Stethoscope size={16} />}
-            label="Especialidade"
-            value={
-              bookingSpecialties.find((item) => item.id === booking.specialtyId)
-                ?.name ?? "Biomedicina"
-            }
+            label="Próxima etapa"
+            value="Escolher especialidade e horário"
           />
           <SummaryRow
             icon={<CalendarDays size={16} />}
-            label="Data e horário"
-            value={`${formatDate(booking.date)} · ${booking.time}`}
+            label="Acesso"
+            value="E-mail e senha"
           />
-          <button
-            className="edit-link"
-            onClick={() => {
-              setBooking((prev) => ({ ...prev, patient }));
-              go("/agendamento");
-            }}
-          >
-            Editar escolha <ArrowRight size={14} />
-          </button>
+          <p className="schedule-explanation">
+            Após criar sua conta, você escolherá a especialidade, o serviço, a data e o horário.
+          </p>
           <button className="edit-link" onClick={() => go("/privacidade")}>
             Privacidade e uso de dados <ShieldCheck size={14} />
           </button>
@@ -957,6 +970,94 @@ export function AppointmentsPage({
   );
 }
 
+export function ProfilePage({
+  booking,
+  appointments,
+  go,
+}: {
+  booking: Booking;
+  appointments: Appointment[];
+  go: Go;
+}) {
+  const examAppointments = appointments.filter(
+    (item) => serviceById(item.serviceId)?.category === "exame",
+  );
+  const patient = booking.patient;
+  return (
+    <main className="content-page">
+      <PageIntro
+        eyebrow="Área do paciente"
+        title="Meu perfil"
+        description="Consulte seus dados, exames vinculados e histórico de agendamentos."
+        action="Novo agendamento"
+        go={go}
+      />
+      <section className="container info-layout">
+        <div>
+          <article className="info-card profile-account-card">
+            <div className="profile-avatar">{patient.name.slice(0, 2).toUpperCase()}</div>
+            <div>
+              <span className="eyebrow">Conta do paciente</span>
+              <h2>{patient.name}</h2>
+              <p>{patient.email || "E-mail ainda não informado"}</p>
+              <small>{patient.phone || "Telefone ainda não informado"}</small>
+            </div>
+          </article>
+          <section className="info-bottom profile-section">
+            <SectionHeading
+              eyebrow="Seus exames"
+              title="Exames vinculados à sua conta"
+              description="Os exames realizados ou agendados aparecerão aqui depois da confirmação do atendimento."
+            />
+            {examAppointments.length === 0 ? (
+              <div className="empty-state">
+                <Stethoscope size={28} />
+                <h2>Nenhum exame disponível ainda</h2>
+                <p>Quando um exame for agendado, ele ficará disponível nesta área.</p>
+                <Button variant="soft" onClick={() => go("/servicos")}>
+                  Consultar exames e serviços <ArrowRight size={15} />
+                </Button>
+              </div>
+            ) : (
+              <div className="service-list">
+                {examAppointments.map((item) => {
+                  const service = serviceById(item.serviceId);
+                  return (
+                    <article className="service-card" key={item.protocol}>
+                      <div className="service-icon"><Stethoscope size={24} /></div>
+                      <div>
+                        <span className="eyebrow">Exame</span>
+                        <h2>{service ? displayCatalogName(service.name) : "Exame agendado"}</h2>
+                        <p>{formatDate(item.date)} · {item.time}</p>
+                        <small>Protocolo {item.protocol}</small>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+        <aside className="info-side">
+          <div className="next-step-card">
+            <span className="eyebrow">Histórico de agendamentos</span>
+            <h3>{appointments.length} atendimento{appointments.length === 1 ? "" : "s"} registrado{appointments.length === 1 ? "" : "s"}</h3>
+            <p>Consulte seus atendimentos confirmados e acompanhe cada protocolo.</p>
+            <Button onClick={() => go("/agendamentos")}>
+              Ver histórico <ArrowRight size={16} />
+            </Button>
+          </div>
+          <div className="info-card">
+            <span className="eyebrow">Acesso</span>
+            <h3>Login por e-mail e senha</h3>
+            <p>Sua conta será vinculada ao e-mail cadastrado para acessar seus dados de atendimento.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  );
+}
+
 export function WhatsAppPage({ booking, go }: { booking: Booking; go: Go }) {
   const specialty =
     bookingSpecialties.find((item) => item.id === booking.specialtyId) ??
@@ -1122,7 +1223,7 @@ export function MissingConfirmationPage({ go }: { go: Go }) {
         <p>
           Conclua a revisão para gerar um atendimento de agendamento. O atendimento será registrado neste dispositivo.
         </p>
-        <Button onClick={() => go("/agendamento")}>
+        <Button onClick={() => go("/cadastro")}>
           Começar agendamento <ArrowRight size={16} />
         </Button>
       </section>
