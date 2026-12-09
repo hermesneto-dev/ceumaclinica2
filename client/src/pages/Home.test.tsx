@@ -112,4 +112,7 @@ describe("páginas principais", () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('aria-controls="accessibility-panel"');
   });
+  it("não duplica o botão de agendamento no cabeçalho", () => {
+    expect(render("/")).not.toContain("nav-cta");
+  });
 });

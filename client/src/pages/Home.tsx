@@ -124,15 +124,6 @@ function Header({
               {label}
             </button>
           ))}
-          <Button
-            onClick={() => {
-              go("/cadastro");
-              setOpen(false);
-            }}
-            className="nav-cta"
-          >
-            Agendar atendimento <ArrowRight size={16} />
-          </Button>
         </nav>
         <button
           className="menu-toggle"
